@@ -1,0 +1,68 @@
+
+## Combat
+
+Dodge, Elude, Defend, become dice rolls on each attack
+
+Damage types (Melee, Ranged, Magic)
+
+Damage resistences (Warrior is strong to Melee, neutral to ranged, weak to magic)
+
+update health calc, to be (main stat * 15) + (luck * 10) + 50
+evade chances are 
+ - warrior defend = (str + luck) *2 = dodge %
+- mage elude = (int + luck) *2 = dodge %
+- rogue dodge = (agl + luck) * 2 + 30 = dodge %
+
+2 Subclasses for the main player Classes
+
+Warrior:
+    +30% resistence to all melee damage, +15% on magic
+  - Knight 
+    - Melee
+    - stats: +2 aglity, +1 int + 1 str
+    - special: Sheild Bash 25% damage - target is stunned for 1 turn
+    - standards:
+        - Broadsword - standard damage
+        - Finese - 2 hits 50% damage each (single target)
+  - Berserker 
+    - Melee
+    - stats: -2 int, -2 agl +4 str 
+    - special: Dismember (5% chance to insta kill)
+    - standards:
+        - Greatsword - standard Damage
+        - sweep - hits main target at 70% damage + a the next instance up or down (rng & conditional) at 40%
+
+Mage:
+    -40% resistence to all magic damage, +20% to melee and ranged
+  - Battlemage
+    - Magic
+    - stats: +2 str, +1 int
+    - special: Firestorm (hit all enemies at 200% damage / enemy party size) keep current splashback, 25% chance to set on fire for 2 turns
+    - standards:
+        - Thunderbolt - standard damage
+        - Ice Spear - 80% damage 70% chance to freeze target for 1 turn
+  - Healer
+    - Magic
+    - stats: -2 str, -2 agl, +3 int
+    - special: Arcane Wall (blocks all incoming damage to all members for 1 turn)
+    - standards:
+        - heal ally - heal a member of the party by damage amount
+        - reflect - next attacker get's 75% of their attack damage reflected to them, player takes 25
+
+Rogue:
+    +30% chance to dodge all attacks, +10% on all damage
+  - Scout
+    - Ranged | Melee
+    - stats +3 agl, -1 str
+    - special: double shot - 2 80% damage ranged attacks (multi target)
+    - standards:
+        - longbow: standard damage
+        - dagger flurry. 4 hits, 25% damage each, single target (chance for crit on each)
+  - Assassin 
+      - stats +2 agl, +1 str, +1 int
+      - Ranged | Melee
+      - special: assainate %50 chance to instakill, failure results in death (on bosses does 50% of base health in damage)
+      - standards:
+        - crossbow: standard damage
+        - Poison Scimtar: 70% damage, target take 5% damage per turn til death
+        
