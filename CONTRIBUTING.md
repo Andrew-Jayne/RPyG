@@ -4,7 +4,7 @@ This project is now openly accepting contributions.
 
 Please create a branch from `main` and open a PR (Pull Request) for approval.
 
-PRs should include a reasonable description of the changes made and must pass a test run of `python3 main.py --auto`.
+PRs should include a reasonable description of the changes made.
 
 All PRs are subject to approval and may be rejected or returned pending additional development.
 
@@ -14,13 +14,13 @@ This project is built with the intention of running on any Python environment. A
 
 ## Roadmap
 
-There is not an official roadmap but the general planning and ideas for progress are kept in `todo.md`
+There is not an official roadmap but the general planning and ideas for progress are kept in `_/docs&plans`
 
-Looking for ideas? Check out `todo.md`.
+Looking for ideas? Check out `_/docs&plans`.
 
-Have some ideas? Add them to `todo.md`.
+Have some ideas? Add them to `_/docs&plans`.
 
-Find a bug? Open an issue or add it to `bugs.md`.
+Find a bug? Open an issue or add it to `_/docs&plans/z_bugs.md`.
 
 ## Code Standards
 

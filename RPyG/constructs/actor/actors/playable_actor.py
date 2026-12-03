@@ -45,21 +45,24 @@ class PlayableActor(CombatantActor):
                 intellect = random.randint(1, 5)
                 agility = random.randint(4, 8)
                 luck = random.randint(1, 10)
+                main_attr = strength
             case "MAGE":
                 strength = random.randint(1, 5)
                 intellect = random.randint(5, 10)
                 agility = random.randint(4, 8)
                 luck = random.randint(1, 10)
+                main_attr = intellect
             case "ROGUE":
                 strength = random.randint(4, 8)
                 intellect = random.randint(4, 8)
                 agility = random.randint(5, 10)
                 luck = random.randint(1, 10)
+                main_attr = agility
             case _:
                 raise ValueError(f"Error Invalid Specialization {specialization}")
         react_messages = PlayableActor._get_react_action(specialization, name)
 
-        player_health = (strength + intellect * 10) * 10
+        player_health = (main_attr * 15) + (luck * 10) + 50
         return PlayableActor(
             properties=PlayableActorProperties(
                 name=name,
