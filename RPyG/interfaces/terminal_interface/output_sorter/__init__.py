@@ -102,10 +102,20 @@ def output_message(output: output_models.OutputMessage) -> str:
             return "*" * output.distance
 
         case output_models.EventAfterEmptyMessage():
-            return text_strings.travel_distance_string.format(distance=output.distance)
+            if output.distance == 0:
+                return ""
+            return text_strings.travel_distance_string.format(
+                distance=output.distance * 10
+            )  ## turns 5 into 50 miles
 
-        case output_models.DungeonUpdateMessage():
-            return output.event.message
+        case output_models.DungeonUpdateMessage():  ## to do lol
+            match output.event:
+                case output_models.DungeonUpdateMessage.EnemyEncounterEvent():
+                    return text_strings.enemy_encounter_string.format(
+                        enemy_party_name=output.event.enemy_party_name
+                    )
+                case _:
+                    return output.event.message
 
         case output_models.GameEndMessage():
             return output.post_game_recap

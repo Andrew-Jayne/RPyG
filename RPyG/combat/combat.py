@@ -67,12 +67,12 @@ def process_player_turn() -> None:
                                 enemy_party.lose_member(enemy_instance)
 
                         case player_instance.special_attack_name:
-                            valid_choice = True
-                            player_instance.special_attack(enemy_party)
-                            ## same as above, mutation during iteration causes undead enemies
-                            for enemy_instance in enemy_party.members.copy():
-                                if enemy_instance.health == 0:
-                                    enemy_party.lose_member(enemy_instance)
+                            if player_instance.special_attack(enemy_party) is True:
+                                valid_choice = True
+                                ## same as above, mutation during iteration causes undead enemies
+                                for enemy_instance in enemy_party.members.copy():
+                                    if enemy_instance.health == 0:
+                                        enemy_party.lose_member(enemy_instance)
 
                         case player_instance.react_action:
                             valid_choice = True
@@ -223,7 +223,7 @@ def build_hud_data() -> output_models.BattleHudData:
         )
 
 
-def battle() -> None:
+def battle(skip_save_prompt: bool = False) -> None:
     from RPyG.core_io import CoreIO
     from RPyG.game_state import GameState
 
@@ -279,12 +279,17 @@ def battle() -> None:
     # enemy party to be disposed of before resetting the instance
     # the only place enemy party is reset, because death is a game reset (for now)
     game_state.reset_enemy_party()
+    for member in game_state.player_party.members:
+        member.recover_special_attack_energy()  ## for now this resource will be bound per battle
     player_post_action = ""
+    post_battle_options = ["HEAL", "TRAVEL", "SAVE"]
+    if skip_save_prompt is True:
+        post_battle_options = ["HEAL", "TRAVEL"]
     while player_post_action != "TRAVEL":
         core_io.request_str_input(
             input_models.UserPromptRequest(
                 prompts=["Choose an Action:"],
-                options=["HEAL", "TRAVEL", "SAVE"],
+                options=post_battle_options,
             )
         )
         player_post_action = core_io.receive_str_input()
@@ -292,7 +297,7 @@ def battle() -> None:
             for member_instance in game_state.player_party.members:
                 _ = member_instance.use_potion()
 
-        if player_post_action == "SAVE":
+        if player_post_action == "SAVE" and skip_save_prompt is False:  # double safety
             core_io.interface.save_game_state(game_state)
 
     return

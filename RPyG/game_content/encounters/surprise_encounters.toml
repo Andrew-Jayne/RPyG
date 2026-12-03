@@ -10,9 +10,13 @@ failure_choice = "ATTACK"
 success_effects = ["damage_30"]
 retry_effects = []
 failure_effects = ["damage_30"]
-success_messages = ["The Figure blasts your party with an Arcane Bolt and vanishes into a Flash of Light!"]
+success_messages = [
+    "The Figure blasts your party with an Arcane Bolt and vanishes into a Flash of Light!",
+]
 retry_messages = []
-failure_messages = ["The Figure blasts your party with an Arcane Bolt and vanishes into a Flash of Light!"]
+failure_messages = [
+    "The Figure blasts your party with an Arcane Bolt and vanishes into a Flash of Light!",
+]
 
 [surprise_heal]
 kind = "Encounters/v1"
@@ -26,9 +30,13 @@ failure_choice = "ATTACK"
 success_effects = ["heal_30"]
 retry_effects = []
 failure_effects = ["damage_30"]
-success_messages = ["The Figure heals your party and vanishes into the darkness!"]
+success_messages = [
+    "The Figure heals your party and vanishes into the darkness!",
+]
 retry_messages = []
-failure_messages = ["The Figure blasts your party with an Arcane Bolt and vanishes into a Flash of Light!"]
+failure_messages = [
+    "The Figure blasts your party with an Arcane Bolt and vanishes into a Flash of Light!",
+]
 
 [surprise_chest]
 kind = "Encounters/v1"
@@ -58,6 +66,8 @@ failure_choice = "LEAVE"
 success_effects = ["damage_150"]
 retry_effects = []
 failure_effects = []
-success_messages = ["Upon opening an explosion is triggered and everyone is thrown backwards"]
+success_messages = [
+    "Upon opening an explosion is triggered and everyone is thrown backwards",
+]
 retry_messages = []
 failure_messages = []

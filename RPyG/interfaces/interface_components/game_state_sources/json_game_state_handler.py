@@ -19,6 +19,7 @@ from RPyG.interfaces.interface_components.game_state_sources.abstract_game_state
 from RPyG.utilities import ensure_type
 
 
+## may be worth providing these as dict methods on the objects at somepiont, since JSON is very useful
 class InventoryDict(TypedDict):
     gold: int
     potions: int
@@ -302,29 +303,29 @@ class JsonGameStateHandler(GameStateHandler):
 
     @staticmethod
     def sign_save_file(data: bytes) -> bytes:
-        import hashlib
-        import hmac
+        from hashlib import sha256
+        from hmac import new as hmac_new
 
-        signature = hmac.new(
+        signature = hmac_new(
             JsonGameStateHandler.SECRET_KEY,
             data,
-            hashlib.sha256,
+            sha256,
         ).digest()
 
         return signature + data
 
     @staticmethod
     def check_save_file(data: bytes) -> bytes:
-        import hashlib
-        import hmac
+        from hashlib import sha256
+        from hmac import compare_digest, new as hmac_new
 
         signature, serialized_data = data[:32], data[32:]  # Assuming SHA-256 hash
-        expected_signature = hmac.new(
+        expected_signature = hmac_new(
             JsonGameStateHandler.SECRET_KEY,
             serialized_data,
-            hashlib.sha256,
+            sha256,
         ).digest()
-        if hmac.compare_digest(expected_signature, signature) is True:
+        if compare_digest(expected_signature, signature) is True:
             return serialized_data
         raise RuntimeError("Save file tampered with or corrupted.")
 
@@ -336,7 +337,7 @@ class JsonGameStateHandler(GameStateHandler):
             "player_party": dump_player_party(game_state.player_party),
             "progress": game_state.progress,
             "rounds_without_encounter": game_state.rounds_without_encounter,
-            "dungeon_progress": game_state._dungeon_progress,  # pyright: ignore[reportPrivateUsage]
+            "dungeon_progress": game_state.dungeon_progress,
             "dungeon": dump_borrow_tracked_resource(game_state._dungeon),  # pyright: ignore[reportPrivateUsage]
             "enemy_party": dump_borrow_tracked_resource(game_state._enemy_party),  # pyright: ignore[reportPrivateUsage]
         }
@@ -358,7 +359,7 @@ class JsonGameStateHandler(GameStateHandler):
             )
 
         with open(JsonGameStateHandler.SAVE_FILE_PATH, "rb") as save_file:
-            trimmed_save_data: GameStateDict = loads(
+            trimmed_save_data: GameStateDict = loads(  # pyright: ignore[reportAny]
                 JsonGameStateHandler.check_save_file(save_file.read())
             )
 

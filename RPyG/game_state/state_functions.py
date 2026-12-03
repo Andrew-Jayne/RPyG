@@ -57,7 +57,7 @@ def check_for_encounter() -> EncounterType | None:
         [
             RandomResultItem(EncounterType.EnemyEncounter, (1 / 8)),
             RandomResultItem(EncounterType.StandardEncounter, (1 / 4)),
-            RandomResultItem(EncounterType.DungeonEncounter, (1 / 10)),
+            RandomResultItem(EncounterType.DungeonEncounter, (1 / 25)),
             RandomResultItem(None, (5 / 8)),
         ]
     ).generate_result()

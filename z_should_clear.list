@@ -1,6 +1,3 @@
-# Input requests need to carry some data about their intent
-because they are all generic and that makes it impossible to parse what the game is asking for
+boss enemy instnace in dungeon gets reused?
 
-
-RPyG.core_io.output_models.dungeon_models.DungeonStartMessage
-RPyG.core_io.output_models.combat_models.BattleStartMessage
+dungeons do not get unloaded when saving at the end of them

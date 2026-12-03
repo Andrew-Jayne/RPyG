@@ -8,7 +8,7 @@ enemy_ids = [
     "juvenile_ice_drake",
     "ice_drake",
     "ice_drake_matriarch",
-    "ancient_ice_drake"
+    "ancient_ice_drake",
 ]
 
 ["juvenile_ice_drake"]

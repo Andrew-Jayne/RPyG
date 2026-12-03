@@ -9,7 +9,7 @@ enemy_ids = [
     "young_dire_wolf",
     "dire_wolf",
     "alpha_dire_wolf",
-    "albino_dire_wolf"
+    "albino_dire_wolf",
 ]
 
 ["young_dire_wolf"]

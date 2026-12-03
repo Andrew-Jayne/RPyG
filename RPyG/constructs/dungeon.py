@@ -74,10 +74,13 @@ class Dungeon:
 
     @property
     def boss(self) -> EnemyActor:
+        from copy import deepcopy
+
         from RPyG.content import ContentLibrary
 
         library = ContentLibrary.get_library()
-        return library.enemies[self.boss_enemy_id]
+        return deepcopy(library.enemies[self.boss_enemy_id])
+        # need a deep copy or the boss with be shared in all dungeon runs
 
     @property
     def enemy_set(self) -> EnemySet:
@@ -96,12 +99,13 @@ class Dungeon:
         core_io = CoreIO.get_core_io()
         game_state = GameState.get_game_state()
 
-        core_io.send_output(
-            output_models.DungeonStartMessage(
-                message=self.start_message,
-                dungeon_name=self.dungeon_name,
+        if game_state.dungeon_progress == 0:  # skip printing if loading from a save
+            core_io.send_output(
+                output_models.DungeonStartMessage(
+                    message=self.start_message,
+                    dungeon_name=self.dungeon_name,
+                )
             )
-        )
 
         dungeon_table = RandomResultTable(
             [
@@ -146,7 +150,7 @@ class Dungeon:
                     core_io.send_output(
                         output_models.DungeonUpdateMessage(
                             event=output_models.DungeonUpdateMessage.EnemyEncounterEvent(
-                                message=enemy_party.name
+                                enemy_party_name=enemy_party.name
                             )
                         )
                     )
@@ -172,7 +176,7 @@ class Dungeon:
                     members=[self.boss],
                 )
             )
-            combat.battle()
+            combat.battle(skip_save_prompt=True)  # we autosave after the dungeon
             if game_state.player_party.members == []:
                 return
 

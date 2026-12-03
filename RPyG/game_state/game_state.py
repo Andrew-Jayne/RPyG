@@ -19,9 +19,9 @@ if TYPE_CHECKING is True:
 @final
 class GameState:
     player_party: PlayerParty
-    progress: int
     rounds_without_encounter: int
     _dungeon_progress: int | None
+    _progress: int
     _enemy_party: BorrowTrackedResource[EnemyParty]
     _dungeon: BorrowTrackedResource[Dungeon]
     _instance: Self | None = None
@@ -29,7 +29,7 @@ class GameState:
         "player_party",
         "_enemy_party",
         "_dungeon",
-        "progress",
+        "_progress",
         "_dungeon_progress",
         "rounds_without_encounter",
     )
@@ -41,7 +41,7 @@ class GameState:
         ensure_type(player_party, PlayerParty, "player_party")
         return GameState(
             player_party=player_party,
-            progress=0,
+            progress=-1,
             rounds_without_encounter=0,
             dungeon_progress=None,
             enemy_party=BorrowTrackedResource(EnemyParty),
@@ -61,7 +61,7 @@ class GameState:
         if GameState._instance is None:
             GameState._instance = self
             self.player_party = player_party
-            self.progress = progress
+            self._progress = progress
             self.rounds_without_encounter = rounds_without_encounter
             self._dungeon_progress = dungeon_progress
             self._enemy_party = enemy_party
@@ -84,6 +84,13 @@ class GameState:
         else:
             return False
 
+    def advance(self) -> None:
+        self._progress += 1
+
+    @property
+    def progress(self) -> int:
+        return self._progress
+
     # core loop of the whole game
     def play_game(self):
         from RPyG.content import ContentLibrary
@@ -98,9 +105,9 @@ class GameState:
                 dungeon.traverse_dungeon()
             self.reset_dungeon()
 
-        self.rounds_without_encounter = 1
+        self.rounds_without_encounter = 0
         while self.progress != 100:
-            self.progress += 1
+            self.advance()
             if self.progress in content_library.story_events.keys():
                 core_io.send_output(
                     output_models.EventAfterEmptyMessage(
@@ -133,6 +140,7 @@ class GameState:
                             with self.borrow_dungeon() as dungeon:
                                 dungeon.traverse_dungeon()
                             self.reset_dungeon()
+                            core_io.interface.save_game_state(self)
                     self.rounds_without_encounter = 1
 
             if self.player_party.members == []:
@@ -171,7 +179,6 @@ class GameState:
         with self.borrow_dungeon() as dungeon:
             if dungeon.length < progress_amount or progress_amount <= 0:
                 raise ValueError()
-
         self._dungeon_progress += progress_amount
 
     def reset_dungeon(self) -> None:

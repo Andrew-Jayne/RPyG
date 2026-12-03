@@ -8,7 +8,7 @@ enemy_ids = [
     "young_feral_imp",
     "feral_imp",
     "painted_feral_imp",
-    "cursed_feral_imp"
+    "cursed_feral_imp",
 ]
 
 ["young_feral_imp"]

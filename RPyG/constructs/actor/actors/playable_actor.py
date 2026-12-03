@@ -59,7 +59,7 @@ class PlayableActor(CombatantActor):
                 raise ValueError(f"Error Invalid Specialization {specialization}")
         react_messages = PlayableActor._get_react_action(specialization, name)
 
-        player_health = (strength + intellect) * 10
+        player_health = (strength + intellect * 10) * 10
         return PlayableActor(
             properties=PlayableActorProperties(
                 name=name,
@@ -85,7 +85,7 @@ class PlayableActor(CombatantActor):
                     agility,
                 ),
                 special_attack_name=PlayableActor._get_special_attack(specialization),
-                special_attack_energy=0,
+                special_attack_energy=int((strength + intellect + agility + luck) / 8),
             )
         )
 
@@ -105,7 +105,6 @@ class PlayableActor(CombatantActor):
         ):
             self.inventory.lose_potion(1)
             heal_magnitude = 100 + random.randint(-20, 20)
-            self.heal(heal_magnitude)
             core_io.send_output(
                 output_models.UsePotionMessage(
                     actor_name=self.name,
@@ -116,6 +115,7 @@ class PlayableActor(CombatantActor):
                     ignore_fully_healed=ignore_fully_healed,
                 )
             )
+            self.heal(heal_magnitude)
 
             return Inventory.PotionResult(
                 success=True,
@@ -272,7 +272,7 @@ class PlayableActor(CombatantActor):
                     {
                         "prep_message": f"{name} prepares to elude the next attack",
                         "success_message": f"{name} fools the enemy with an illusion!",
-                        "failure_message": f"{name} failed to fool the enemy illusion!",
+                        "failure_message": f"{name} failed to fool the enemy with an illusion!",
                     },
                 )
             case "ROGUE":

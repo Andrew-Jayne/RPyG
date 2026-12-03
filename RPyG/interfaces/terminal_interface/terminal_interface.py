@@ -52,8 +52,7 @@ class BasicTerminalInterface(RPyGInterface):
 
     @override
     def get_game_state(self) -> GameState:
-        start_type = get_start_type()
-        match start_type:
+        match get_start_type():  # would be nice to have an enum here
             case "LOAD":
                 game_state = self.game_state_handler.load_game_state()
             case "NEW":
@@ -67,19 +66,15 @@ class BasicTerminalInterface(RPyGInterface):
 
     @override
     def show_output(self, output: output_models.OutputMessage) -> None:
-        ending = "\n"
         wrapped_message = ""
-
-        # Split the message into lines to handle them individually
-        lines = output_message(output).split("\n")
-        for line in lines:
-            # Apply text wrapping to each line individually
+        for line in output_message(output).split("\n"):
+            # wrap each line at 80 chars then newline
             wrapped_message += textwrap.fill(line, width=80) + "\n"
 
-        # Print the final wrapped message, removing the last added newline and adding the custom ending
-        time.sleep(1)
+        time.sleep(0.5)  ## lazy pacing thing, could be better
+        # strips of an extra newline if it's the last char in the line
         # this is the only print in the codebase we allow
-        print(wrapped_message.rstrip("\n"), end=ending)
+        print(wrapped_message.rstrip("\n"))
 
     @override
     def request_str_input(self, request: input_models.InputRequest) -> None:

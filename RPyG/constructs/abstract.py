@@ -6,13 +6,13 @@ from dataclasses import dataclass
 from RPyG.utilities import ensure_type
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class RandomResultItem[ResultType]:
     result: ResultType
     weight: float
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class RandomResultTable[TableResultType]:
     options: Iterable[RandomResultItem[TableResultType]]
 
@@ -24,13 +24,13 @@ class RandomResultTable[TableResultType]:
             results.append(item.result)
             weights.append(item.weight)
 
-        selection = random.choices(
+        SELECTION = random.choices(
             results,
             weights=weights,
             k=1,
         )
 
-        return selection[0]
+        return SELECTION[0]
 
 
 class BorrowTrackedResource[InstanceType]:

@@ -20,12 +20,7 @@ plural_name = "Valerica's Minions"
 group_name = "Coven"
 weight_class = "SPECIAL"
 set_type = "SPECIAL"
-enemy_ids = [
-    "apprentice_witch",
-    "servant",
-    "witch",
-    "thunder_demon",
-]
+enemy_ids = ["apprentice_witch", "servant", "witch", "thunder_demon"]
 
 ["apprentice_witch"]
 kind = "Enemy/v1"

@@ -1,5 +1,3 @@
-
-  
 - **Travel Encounter:**
   - Create a "TRAVEL" encounter type.
   - Logic based on total party STR, INT, or AGL to determine success or failure:

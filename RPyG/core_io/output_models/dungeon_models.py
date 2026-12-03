@@ -28,7 +28,8 @@ class DungeonUpdateMessage(OutputMessage):
 
     @dataclass(kw_only=True, frozen=True, slots=True)
     class EnemyEncounterEvent(DungeonEvent):
-        message: str
+        enemy_party_name: str
+        message: str = ""
 
     @dataclass(kw_only=True, frozen=True, slots=True)
     class BossEncounterEvent(DungeonEvent):

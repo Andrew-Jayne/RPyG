@@ -12,19 +12,13 @@ rpyg = "RPyG.launch:launch_game"
 
 [tool.ruff]
 target-version = "py314"
-line-length = 88 # 88 for formatting: 120 for comments, doc strings, etc
-exclude = [".venv", ".git", "__pycache__",]
+line-length = 88                           # 88 for formatting: 120 for comments, doc strings, etc
+exclude = [".venv", ".git", "__pycache__"]
 
 [tool.ruff.lint.pycodestyle]
 max-line-length = 120
 
-[tool.ruff.format]
-quote-style = "double"
-indent-style = "space"
-skip-magic-trailing-comma = false
-
 [tool.ruff.lint]
-# Enable isort rules for import sorting
 select = ["I"]
 
 [tool.ruff.lint.isort]
@@ -32,11 +26,16 @@ combine-as-imports = true
 force-single-line = false
 lines-after-imports = 2
 
-[tool.pyright]
-reportAny = false
-reportImportCycles = false
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+
+[tool.basedpyright]
+reportImportCycles = false # we cross import all over the place, might fix one day
+strict = ["RPyG"]
 
 [tool.typos]
 [tool.typos.default.extend-words]
 RPyG = "RPyG"
-Debina ="Debina" # Name Of A town
+Debina = "Debina" # Name Of A town

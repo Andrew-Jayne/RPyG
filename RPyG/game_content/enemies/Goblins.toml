@@ -4,12 +4,7 @@ plural_name = "Goblins"
 group_name = "Horde"
 weight_class = "SMALL"
 set_type = "STANDARD"
-enemy_ids = [
-    "goblin_runt",
-    "goblin",
-    "goblin_chief",
-    "goblin_overlord"
-]
+enemy_ids = ["goblin_runt", "goblin", "goblin_chief", "goblin_overlord"]
 
 ["goblin_runt"]
 kind = "Enemy/v1"

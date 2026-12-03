@@ -11,7 +11,10 @@ success_effects = []
 retry_effects = []
 failure_effects = []
 success_messages = []
-retry_messages = ["And they drank until they passed out.", "After many drinks, the kings missive sticks in your minds."]
+retry_messages = [
+    "And they drank until they passed out.",
+    "After many drinks, the kings missive sticks in their minds.",
+]
 failure_messages = []
 
 [meet_the_king]
@@ -29,5 +32,3 @@ failure_effects = []
 success_messages = []
 retry_messages = ["The King insists, and asks again"]
 failure_messages = []
-
-

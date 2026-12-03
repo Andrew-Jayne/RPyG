@@ -10,6 +10,9 @@ failure_choice = "LEAVE"
 success_effects = ["heal_30", "night_robbery_500"]
 retry_effects = []
 failure_effects = []
-success_messages = ["They Make camp for the night", "They awaken to discover that 500 Gold has been stolen from your Party!"]
+success_messages = [
+    "They Make camp for the night",
+    "They awaken to discover that 500 Gold has been stolen from your Party!",
+]
 retry_messages = []
 failure_messages = ["They Travel onwards"]

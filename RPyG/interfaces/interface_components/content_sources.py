@@ -38,7 +38,7 @@ class ContentFileLoaderSource(ContentSource):
                 match file_extension:
                     case ".json":
                         with open(file_path, "r") as json_file:
-                            content_object = json.load(json_file)
+                            content_object = json.load(json_file)  # pyright: ignore[reportAny]
                     case ".toml":
                         with open(file_path, "rb") as toml_file:
                             content_object = tomllib.load(toml_file)

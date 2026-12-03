@@ -55,8 +55,9 @@ class CombatantParty(ActorParty[CombatantType], Generic[CombatantType]):
     def lose_member(self, member: CombatantType) -> None:
         from RPyG.core_io import CoreIO, output_models
 
-        core_io = CoreIO.get_core_io()
-        core_io.send_output(output_models.ActorDefeatedMessage(actor_name=member.name))
+        CoreIO.get_core_io().send_output(
+            output_models.ActorDefeatedMessage(actor_name=member.name)
+        )
         self.dead_members.append(member)
         self.members.remove(member)
 

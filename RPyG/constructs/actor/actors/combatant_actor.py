@@ -1,6 +1,6 @@
 import random
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Literal, cast, overload
 
 from RPyG.constructs.actor.actors.base_actor import Actor, ActorProperties
 from RPyG.core_io import CoreIO, input_models, output_models
@@ -53,6 +53,7 @@ class CombatantActor(Actor):
     attack_power: int
     special_attack_name: str
     special_attack_energy: int
+    base_special_attack_energy: int
     specialization: str
     use_special_attack: bool
     will_react: bool
@@ -64,6 +65,7 @@ class CombatantActor(Actor):
         "attack_power",
         "special_attack_name",
         "special_attack_energy",
+        "base_special_attack_energy",
         "specialization",
         "use_special_attack",
         "will_react",
@@ -79,12 +81,26 @@ class CombatantActor(Actor):
         self.attack_name = properties.attack_name
         self.special_attack_name = properties.special_attack_name
         self.special_attack_energy = properties.special_attack_energy
+        self.base_special_attack_energy = properties.special_attack_energy
         self.attack_power = properties.attack_power
         self.specialization = properties.specialization
 
         self.use_special_attack = properties.use_special_attack
         self.will_react = properties.will_react
         self.is_dismembered = properties.is_dismembered
+
+    def recover_special_attack_energy(self) -> None:
+        self.special_attack_energy = self.base_special_attack_energy
+
+    def expend_special_attack_energy(self, amount: int) -> bool:
+        ensure_type(amount, int, "amount")
+        if amount < 0:
+            raise ValueError("amount must be positive")
+
+        if self.special_attack_energy >= amount:
+            self.special_attack_energy -= amount
+            return True
+        return False
 
     def reset_combat_state(self) -> None:
         self.will_react = False
@@ -341,15 +357,20 @@ class CombatantActor(Actor):
         secondary_instance: CombatantActor = target_party_instance.members[
             secondary_target_index
         ]
+
         self_damage_amount = 0
-        damage_self = (self.luck + self.agility) < random.randint(0, 25)
-        primary_target_damage = self.attack_power
+        damage_self = False
+        if (self.luck + self.agility) < random.randint(0, 25):
+            damage_self = True
         if damage_self is True:
             self_damage_amount = int(secondary_instance.attack_power * 0.5)
+
+        primary_target_damage = self.attack_power
+        secondary_target_damage = int(primary_target_damage / 2)
         is_critical = self.check_for_critical()
         if is_critical is True:
             primary_target_damage = primary_target_damage * 2
-        secondary_target_damage = int(primary_target_damage / 2)
+            secondary_target_damage = secondary_target_damage * 2
 
         core_io.send_output(
             output_models.BattleUpdateMessage(
@@ -367,20 +388,22 @@ class CombatantActor(Actor):
         # Check if Target Died
         if primary_instance.health == 0:
             target_party_instance.lose_member(primary_instance)
+            if primary_instance is secondary_instance:
+                damage_self = False  # can't get self damage if you kill the target of both attacks
 
         # Make Sure a Living target is chosen and party is not all dead
         # This prevents a softlock if you kill the last target on attack 1
         if (
             len(target_party_instance.members) != 0
             and secondary_instance in target_party_instance.members
-        ):
+        ):  # We might only need to check instance in members?
             core_io.send_output(
                 output_models.BattleUpdateMessage(
                     event=output_models.BattleUpdateMessage.AttackEvent(
                         source_actor_name=self.name,
                         attack_name=self.attack_name,
                         target_actor_name=secondary_instance.name,
-                        magnitude=primary_target_damage,
+                        magnitude=secondary_target_damage,
                         is_critical=is_critical,
                     )
                 )
@@ -390,7 +413,8 @@ class CombatantActor(Actor):
             # Check if Target Died
             if secondary_instance.health == 0:
                 target_party_instance.lose_member(secondary_instance)
-                return
+                damage_self = False  ## so you can't be attacked by a dead enemy
+                return  ## this is not working?
 
         core_io.send_output(
             output_models.BattleUpdateMessage(
@@ -412,54 +436,75 @@ class CombatantActor(Actor):
     def special_attack(
         self,
         target_party_instance: "CombatantParty[CombatantType]",
-    ) -> None:
+    ) -> bool:
         from RPyG.constructs.actor import CombatantParty
         from RPyG.core_io import CoreIO
 
         core_io = CoreIO.get_core_io()
+        attack_energy_cost = 1  # for now; may scale later
 
         ensure_type(target_party_instance, CombatantParty, "target_party_instance")
-
-        match self.specialization:
-            case "WARRIOR":
-                target_index = int(
-                    self.select_combat_target(
+        if self.expend_special_attack_energy(attack_energy_cost) is True:
+            match self.specialization:
+                case "WARRIOR":
+                    target_index = self.select_combat_target(
                         target_party_instance, skip_dismembered=True
                     )
-                )
-                if target_index != -1:
-                    target_instance: CombatantActor = target_party_instance.members[
-                        target_index
-                    ]
-                    self.dismember_attack(target_instance=target_instance)
-                else:
-                    core_io.send_output(
-                        output_models.BattleUpdateMessage(
-                            event=output_models.BattleUpdateMessage.DismemberAttackEvent(
-                                source_actor_name=self.name,
-                                target_actor_name="INVALID TARGET",
-                                valid_target=False,
+                    if target_index is not None:
+                        target_instance: CombatantActor = target_party_instance.members[
+                            target_index
+                        ]
+                        self.dismember_attack(target_instance=target_instance)
+                    else:
+                        core_io.send_output(
+                            output_models.BattleUpdateMessage(
+                                event=output_models.BattleUpdateMessage.DismemberAttackEvent(
+                                    source_actor_name=self.name,
+                                    target_actor_name="INVALID TARGET",
+                                    valid_target=False,
+                                )
                             )
                         )
+                        return False  # kick back out to the attack select flow
+                case "MAGE":
+                    self.aoe_attack(target_party_instance)
+                case "ROGUE":
+                    self.double_attack(target_party_instance)
+                case _:
+                    raise ValueError(f"Invalid specialization {self.specialization}")
+            return True
+        else:
+            core_io.send_output(
+                output_models.BattleUpdateMessage(
+                    event=output_models.BattleUpdateMessage.NotEnoughEnergyEvent(
+                        energy_cost=attack_energy_cost,
+                        current_energy=self.special_attack_energy,
+                        message=f"Not Enough Energy for {self.special_attack_name}",
                     )
+                )
+            )
+            return False
 
-                    target_index = int(self.select_combat_target(target_party_instance))
-                    valid_instance: CombatantActor = target_party_instance.members[
-                        target_index
-                    ]
-                    self.attack(valid_instance)
-            case "MAGE":
-                self.aoe_attack(target_party_instance)
-            case "ROGUE":
-                self.double_attack(target_party_instance)
-            case _:
-                raise ValueError(f"Invalid specialization {self.specialization}")
+    @overload  ## it's possible to get no valid targets when skipping dismembered
+    def select_combat_target(
+        self,
+        target_party_instance: "CombatantParty[CombatantType]",
+        skip_dismembered: Literal[True],
+    ) -> int | None: ...
+
+    @overload
+    def select_combat_target(
+        self,
+        target_party_instance: "CombatantParty[CombatantType]",
+        skip_dismembered: Literal[False] = False,
+    ) -> int: ...
 
     def select_combat_target(
         self,
         target_party_instance: "CombatantParty[CombatantType]",
         skip_dismembered: bool = False,
-    ) -> int:
+    ) -> int | None:
+        ...
         """
         Takes a full party instance, and returns the index of the target member in the members array/list as an int
         """
@@ -481,7 +526,7 @@ class CombatantActor(Actor):
                         continue
                 target_options.append(f"{member.name}:{member.health}")
             if skip_dismembered is True and target_options == []:
-                return -1
+                return None
 
             core_io.request_int_input(
                 input_models.UserPromptRequest(

@@ -1,19 +1,16 @@
 # Because MacOS
 .DS_Store
 */.DS_Store
+
+# Noise
 .claude
+logs/
 
 # Game Files
 *.rpygs
-zest.py
-zmem-test.py
-rpyg.jsonl
-crashlog
-__encounter_old.txt
-*.flag
-z-scene.md
 
-
+# testing
+/z_tui
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -124,7 +121,7 @@ ipython_config.py
 #   pdm stores project-wide configurations in .pdm.toml, but it is recommended to not include it
 #   in version control.
 #   https://pdm.fming.dev/#use-with-ide
-.pdm.toml
+# .pdm.toml
 
 # PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
 __pypackages__/

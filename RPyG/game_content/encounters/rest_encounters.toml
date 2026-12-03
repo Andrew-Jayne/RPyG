@@ -74,7 +74,10 @@ failure_choice = "LEAVE"
 success_effects = ["heal_120", "visit_generic_merchant"]
 retry_effects = []
 failure_effects = []
-success_messages = ["They take a day to rest, and replenish their supplies", "Well rested and well supplied, they travel onwards",]
+success_messages = [
+    "They take a day to rest, and replenish their supplies",
+    "Well rested and well supplied, they travel onwards",
+]
 retry_messages = []
 failure_messages = ["They Travel onwards"]
 
@@ -90,6 +93,9 @@ failure_choice = "LEAVE"
 success_effects = ["heal_120", "visit_generic_merchant"]
 retry_effects = []
 failure_effects = []
-success_messages = ["They take a day to rest, and replenish their supplies", "Well rested and well supplied, they travel onwards",]
+success_messages = [
+    "They take a day to rest, and replenish their supplies",
+    "Well rested and well supplied, they travel onwards",
+]
 retry_messages = []
 failure_messages = ["They Travel onwards"]
