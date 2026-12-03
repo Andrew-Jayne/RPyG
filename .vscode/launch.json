@@ -1,0 +1,14 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run RPyG",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "RPyG",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "uv sync"
+        }
+    ]
+}
